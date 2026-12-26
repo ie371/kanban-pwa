@@ -23,7 +23,7 @@
       --accent: #91a4ba;
       --accent-strong: #647f9f;
       --danger: #fb7185;
-      --radius: 16px;
+      --radius: 10px;
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -47,7 +47,7 @@
     .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .brand-mark {
       display: grid; place-items: center; width: 44px; height: 44px;
-      border-radius: 14px; color: white; font-size: 23px; font-weight: 800;
+      border-radius: 9px; color: white; font-size: 23px; font-weight: 800;
       background: linear-gradient(145deg, #91a4ba, #526b87);
       box-shadow: 0 8px 26px rgba(100,127,159,.25);
     }
@@ -57,7 +57,7 @@
     .icon-btn, .quiet-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       min-height: 42px; padding: 0 13px; border: 1px solid var(--line);
-      border-radius: 12px; background: var(--surface); cursor: pointer;
+      border-radius: 8px; background: var(--surface); cursor: pointer;
       transition: background .16s, border-color .16s, transform .16s;
     }
     .icon-btn { width: 42px; padding: 0; font-size: 17px; }
@@ -68,18 +68,18 @@
     }
     .composer {
       padding: 12px; background: var(--surface); border: 1px solid var(--line);
-      border-radius: 18px; box-shadow: 0 14px 36px rgba(0,0,0,.15);
+      border-radius: 11px; box-shadow: 0 14px 36px rgba(0,0,0,.15);
     }
     .composer-row { display: flex; gap: 10px; }
     .task-input {
       flex: 1; min-width: 0; height: 48px; padding: 0 14px;
-      border: 1px solid transparent; border-radius: 12px;
+      border: 1px solid transparent; border-radius: 8px;
       color: var(--text); background: var(--surface-2); outline: none;
     }
     .task-input::placeholder { color: #777f8f; }
     .task-input:focus { border-color: rgba(145,164,186,.60); }
     .primary-btn {
-      border: 0; border-radius: 12px; padding: 0 18px; min-height: 48px;
+      border: 0; border-radius: 8px; padding: 0 18px; min-height: 48px;
       color: white; font-weight: 700; background: var(--accent-strong); cursor: pointer;
       box-shadow: 0 6px 18px rgba(100,127,159,.22);
     }
@@ -114,9 +114,14 @@
     .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
     .tasks { display: flex; flex-direction: column; gap: 9px; }
     .task-card {
+      position: relative;
       display: flex; align-items: flex-start; gap: 12px; padding: 15px 14px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
       box-shadow: 0 5px 16px rgba(0,0,0,.10); transition: border-color .16s, background .16s, opacity .16s;
+    }
+    .task-card::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+      background: var(--task-label-stripe, transparent); border-radius: 0 3px 3px 0;
     }
     .task-card:hover { border-color: #414858; background: #1c2028; }
     .task-card.dragging { opacity: .35; }
@@ -139,14 +144,14 @@
     }
     .manage-panel {
       display: none; margin-top: 12px; padding: 16px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
     }
     .manage-panel.open { display: block; }
     .manage-title { margin: 0 0 12px; font-size: 14px; }
     .label-create { display: flex; flex-wrap: wrap; gap: 8px; }
     .label-create input {
       flex: 1; min-width: 130px; height: 40px; padding: 0 11px;
-      color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+      color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px;
     }
     .label-create select {
       width: 112px; padding: 0 9px; color: var(--text); background: var(--surface-2);
@@ -172,7 +177,7 @@
     .toast.show { transform: translate(-50%, 0); opacity: 1; }
     dialog {
       width: min(460px, calc(100vw - 28px)); padding: 0; color: var(--text);
-      background: var(--surface); border: 1px solid #3a4150; border-radius: 18px;
+      background: var(--surface); border: 1px solid #3a4150; border-radius: 11px;
       box-shadow: 0 24px 80px rgba(0,0,0,.55);
     }
     dialog::backdrop { background: rgba(5,7,11,.72); backdrop-filter: blur(5px); }
@@ -180,7 +185,7 @@
     .dialog-inner h3 { margin: 0 0 16px; font-size: 17px; }
     .dialog-inner input {
       width: 100%; height: 44px; padding: 0 12px; color: var(--text);
-      background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px;
     }
     .dialog-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
     .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
@@ -211,7 +216,7 @@
     <header class="header">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">✓</div>
-        <div><h1>Задачи</h1><div class="subtitle">Ваш список дел — без лишнего</div></div>
+        
       </div>
       <div class="header-actions">
         <button class="quiet-btn" id="manageToggle" type="button" aria-expanded="false"><span>◉</span> Метки</button>
@@ -248,7 +253,6 @@
 
     <nav class="filters" id="filters" aria-label="Фильтр задач"></nav>
     <div class="list-heading">
-      <h2>Мой список</h2>
       <span class="count" id="taskCount">0 задач</span>
     </div>
     <section class="tasks" id="tasks" aria-live="polite"></section>
@@ -433,19 +437,14 @@
     text.textContent = task.text;
     main.appendChild(text);
 
-    if (task.labels.length) {
-      const tags = document.createElement('div');
-      tags.className = 'task-tags';
-      task.labels.forEach(id => {
-        const label = labelById(id);
-        if (!label) return;
-        const tag = document.createElement('span');
-        tag.className = 'tag';
-        tag.style.cssText = labelStyle(label);
-        tag.innerHTML = '<span class="dot"></span>' + escapeText(label.name);
-        tags.appendChild(tag);
-      });
-      if (tags.childElementCount) main.appendChild(tags);
+    const taskLabelColors = task.labels
+      .map(id => labelById(id)?.color)
+      .filter(Boolean);
+    if (taskLabelColors.length) {
+      const stripe = taskLabelColors.length === 1
+        ? taskLabelColors[0]
+        : 'linear-gradient(to bottom, ' + taskLabelColors.join(', ') + ')';
+      card.style.setProperty('--task-label-stripe', stripe);
     }
 
     const actions = document.createElement('div');
