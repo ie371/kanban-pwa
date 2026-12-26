@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanban-pwa-v2';
+const CACHE_NAME = 'kanban-pwa-v1';
 
 const APP_FILES = [
   './',
