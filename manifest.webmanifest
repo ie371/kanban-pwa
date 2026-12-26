@@ -1,13 +1,14 @@
+
 {
   "id": "/kanban-pwa/",
   "name": "Задачи",
   "short_name": "Задачи",
-  "description": "Тёмный список задач с цветными метками",
+  "description": "Простое приложение для управления задачами",
   "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#111318",
-  "theme_color": "#111318"
+  "background_color": "#0f0c29",
+  "theme_color": "#0f0c29"
 }
