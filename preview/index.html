@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111318">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Задачи">
+  <title>Задачи</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111318;
+      --surface: #191c23;
+      --surface-2: #20242d;
+      --surface-3: #292e39;
+      --line: #2b303b;
+      --text: #f0f2f6;
+      --muted: #9299a8;
+      --accent: #a78bfa;
+      --accent-strong: #8b5cf6;
+      --danger: #fb7185;
+      --radius: 16px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom));
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(139,92,246,.13), transparent 42%),
+        var(--bg);
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app { width: min(100%, 760px); margin: 0 auto; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin: 4px 0 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-mark {
+      display: grid; place-items: center; width: 44px; height: 44px;
+      border-radius: 14px; color: white; font-size: 23px; font-weight: 800;
+      background: linear-gradient(145deg, #a78bfa, #6d4bd1);
+      box-shadow: 0 8px 26px rgba(139,92,246,.24);
+    }
+    h1 { margin: 0; font-size: clamp(25px, 5vw, 32px); letter-spacing: -.8px; }
+    .subtitle { margin-top: 3px; color: var(--muted); font-size: 13px; }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn, .quiet-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 42px; padding: 0 13px; border: 1px solid var(--line);
+      border-radius: 12px; background: var(--surface); cursor: pointer;
+      transition: background .16s, border-color .16s, transform .16s;
+    }
+    .icon-btn { width: 42px; padding: 0; font-size: 17px; }
+    .icon-btn:hover, .quiet-btn:hover { background: var(--surface-3); border-color: #414858; }
+    button:active { transform: scale(.97); }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    .composer {
+      padding: 12px; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; box-shadow: 0 14px 36px rgba(0,0,0,.15);
+    }
+    .composer-row { display: flex; gap: 10px; }
+    .task-input {
+      flex: 1; min-width: 0; height: 48px; padding: 0 14px;
+      border: 1px solid transparent; border-radius: 12px;
+      color: var(--text); background: var(--surface-2); outline: none;
+    }
+    .task-input::placeholder { color: #777f8f; }
+    .task-input:focus { border-color: rgba(167,139,250,.55); }
+    .primary-btn {
+      border: 0; border-radius: 12px; padding: 0 18px; min-height: 48px;
+      color: white; font-weight: 700; background: var(--accent-strong); cursor: pointer;
+      box-shadow: 0 6px 18px rgba(139,92,246,.18);
+    }
+    .primary-btn:hover { background: #9a72f5; }
+    .composer-labels { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 11px 2px 1px; }
+    .helper { color: var(--muted); font-size: 12px; margin-right: 3px; }
+    .label-choice, .filter-chip, .tag {
+      display: inline-flex; align-items: center; gap: 7px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .label-choice {
+      min-height: 29px; padding: 0 10px; border: 1px solid var(--line);
+      background: var(--surface-2); color: #c3c8d2; font-size: 12px; cursor: pointer;
+    }
+    .label-choice[aria-pressed="true"] { border-color: var(--label-color); background: color-mix(in srgb, var(--label-color) 17%, var(--surface-2)); color: white; }
+    .dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--label-color); }
+    .filters {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto;
+      padding: 22px 1px 14px; scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      min-height: 32px; padding: 0 12px; border: 1px solid var(--line);
+      background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    }
+    .filter-chip.active { color: var(--text); background: var(--surface-2); border-color: #51596a; }
+    .list-heading {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 6px 2px 12px;
+    }
+    .list-heading h2 { margin: 0; font-size: 14px; color: #cbd0da; font-weight: 650; }
+    .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .tasks { display: flex; flex-direction: column; gap: 9px; }
+    .task-card {
+      display: flex; align-items: flex-start; gap: 12px; padding: 15px 14px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 5px 16px rgba(0,0,0,.10); transition: border-color .16s, background .16s, opacity .16s;
+    }
+    .task-card:hover { border-color: #414858; background: #1c2028; }
+    .task-card.dragging { opacity: .35; }
+    .task-card.drag-over { border-color: var(--accent); }
+    .grip { color: #626a79; font-size: 17px; line-height: 22px; cursor: grab; user-select: none; touch-action: none; }
+    .task-main { flex: 1; min-width: 0; }
+    .task-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
+    .task-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag { padding: 4px 9px; font-size: 11px; color: #e4e6eb; background: color-mix(in srgb, var(--label-color) 16%, #20242d); border: 1px solid color-mix(in srgb, var(--label-color) 38%, transparent); }
+    .task-actions { display: flex; gap: 5px; }
+    .task-action {
+      width: 32px; height: 32px; display: grid; place-items: center;
+      border: 0; border-radius: 9px; color: #8f97a6; background: transparent; cursor: pointer;
+    }
+    .task-action:hover { color: white; background: var(--surface-3); }
+    .task-action.delete:hover { color: var(--danger); background: rgba(251,113,133,.10); }
+    .empty {
+      padding: 38px 20px; text-align: center; color: var(--muted);
+      border: 1px dashed #343a47; border-radius: 15px; font-size: 14px;
+    }
+    .manage-panel {
+      display: none; margin-top: 12px; padding: 16px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    }
+    .manage-panel.open { display: block; }
+    .manage-title { margin: 0 0 12px; font-size: 14px; }
+    .label-create { display: flex; flex-wrap: wrap; gap: 8px; }
+    .label-create input {
+      flex: 1; min-width: 130px; height: 40px; padding: 0 11px;
+      color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .label-create select {
+      width: 112px; padding: 0 9px; color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 10px;
+    }
+    .small-btn {
+      min-height: 40px; padding: 0 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--surface-2); cursor: pointer;
+    }
+    .label-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+    .label-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; background: var(--surface-2); border-radius: 10px; }
+    .label-row-name { flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere; }
+    .label-row button { padding: 5px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; }
+    .label-row button:hover { color: var(--text); background: var(--surface-3); }
+    .toast {
+      position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+      padding: 11px 16px; max-width: calc(100vw - 32px); border-radius: 12px;
+      color: white; background: #303642; border: 1px solid #485061;
+      box-shadow: 0 10px 30px rgba(0,0,0,.3); font-size: 13px; transition: .2s;
+      z-index: 20;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    dialog {
+      width: min(460px, calc(100vw - 28px)); padding: 0; color: var(--text);
+      background: var(--surface); border: 1px solid #3a4150; border-radius: 18px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.55);
+    }
+    dialog::backdrop { background: rgba(5,7,11,.72); backdrop-filter: blur(5px); }
+    .dialog-inner { padding: 20px; }
+    .dialog-inner h3 { margin: 0 0 16px; font-size: 17px; }
+    .dialog-inner input {
+      width: 100%; height: 44px; padding: 0 12px; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .dialog-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .dialog-actions button { min-height: 40px; padding: 0 14px; border-radius: 10px; }
+    .cancel-btn { border: 1px solid var(--line); background: var(--surface-2); }
+    @media (max-width: 520px) {
+      body { padding-left: 12px; padding-right: 12px; }
+      .header { margin-bottom: 20px; }
+      .brand-mark { width: 40px; height: 40px; }
+      .subtitle { font-size: 12px; }
+      .quiet-btn { width: 40px; padding: 0; font-size: 0; }
+      .quiet-btn span { font-size: 17px; }
+      .composer { padding: 9px; }
+      .composer-row { gap: 7px; }
+      .task-input { height: 46px; padding: 0 11px; font-size: 14px; }
+      .primary-btn { min-height: 46px; padding: 0 13px; font-size: 13px; }
+      .task-card { padding: 13px 10px; gap: 8px; }
+      .task-text { font-size: 14px; }
+      .task-actions { gap: 1px; }
+      .task-action { width: 30px; height: 32px; }
+      .grip { padding-top: 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✓</div>
+        <div><h1>Задачи</h1><div class="subtitle">Ваш список дел — без лишнего</div></div>
+      </div>
+      <div class="header-actions">
+        <button class="quiet-btn" id="manageToggle" type="button" aria-expanded="false"><span>◉</span> Метки</button>
+        <button class="icon-btn" id="clearBtn" type="button" title="Очистить задачи" aria-label="Очистить задачи">⌫</button>
+      </div>
+    </header>
+
+    <section class="composer" aria-label="Добавить задачу">
+      <form class="composer-row" id="addForm">
+        <input class="task-input" id="taskInput" type="text" maxlength="200" autocomplete="off" placeholder="Что нужно сделать?">
+        <button class="primary-btn" type="submit">＋ Добавить</button>
+      </form>
+      <div class="composer-labels" id="composeLabels"><span class="helper">Метки для новой задачи появятся здесь</span></div>
+    </section>
+
+    <section class="manage-panel" id="managePanel" aria-label="Управление метками">
+      <h2 class="manage-title">Метки</h2>
+      <form class="label-create" id="labelForm">
+        <input id="labelName" type="text" maxlength="24" placeholder="Название метки" autocomplete="off" required>
+        <select id="labelColor" aria-label="Цвет метки">
+          <option value="#fb7185">Красный</option>
+          <option value="#fb923c">Оранжевый</option>
+          <option value="#facc15">Жёлтый</option>
+          <option value="#4ade80">Зелёный</option>
+          <option value="#38bdf8">Голубой</option>
+          <option value="#818cf8">Синий</option>
+          <option value="#c084fc">Фиолетовый</option>
+          <option value="#f472b6">Розовый</option>
+        </select>
+        <button class="small-btn" type="submit">＋ Создать</button>
+      </form>
+      <div class="label-list" id="labelList"></div>
+    </section>
+
+    <nav class="filters" id="filters" aria-label="Фильтр задач"></nav>
+    <div class="list-heading">
+      <h2>Мой список</h2>
+      <span class="count" id="taskCount">0 задач</span>
+    </div>
+    <section class="tasks" id="tasks" aria-live="polite"></section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="taskDialog">
+    <form class="dialog-inner" id="taskEditForm">
+      <h3>Редактировать задачу</h3>
+      <input id="editTaskText" type="text" maxlength="200" required>
+      <div class="dialog-labels" id="editTaskLabels"></div>
+      <div class="dialog-actions">
+        <button class="cancel-btn" type="button" data-close="taskDialog">Отмена</button>
+        <button class="primary-btn" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="labelDialog">
+    <form class="dialog-inner" id="labelEditForm">
+      <h3>Изменить метку</h3>
+      <input id="editLabelName" type="text" maxlength="24" required>
+      <div class="dialog-labels" id="editLabelColors"></div>
+      <div class="dialog-actions">
+        <button class="cancel-btn" type="button" data-close="labelDialog">Отмена</button>
+        <button class="primary-btn" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'kanban-tasks-v1';
+  const LABELS_KEY = 'kanban-labels-v1';
+  const MAX_TASKS = 150;
+  const MAX_TEXT = 200;
+  const COLORS = ['#fb7185','#fb923c','#facc15','#4ade80','#38bdf8','#818cf8','#c084fc','#f472b6'];
+  let tasks = loadArray(STORAGE_KEY).filter(t => t && t.id && typeof t.text === 'string').slice(0, MAX_TASKS)
+    .map(t => Object.assign({}, t, { labels: Array.isArray(t.labels) ? t.labels.filter(x => typeof x === 'string') : [] }));
+  let labels = loadArray(LABELS_KEY).filter(l => l && l.id && typeof l.name === 'string' && COLORS.includes(l.color));
+  let selectedLabels = [];
+  let activeFilter = null;
+  let editingTaskId = null;
+  let editingLabelId = null;
+  let editingLabelColor = COLORS[0];
+  let draggedId = null;
+  let toastTimer;
+
+  const $ = id => document.getElementById(id);
+  const escapeText = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const labelById = id => labels.find(label => label.id === id);
+
+  function loadArray(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch (_) { return []; }
+  }
+  function saveTasks() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+    catch (_) { toast('Не удалось сохранить задачи: хранилище недоступно.', true); }
+  }
+  function saveLabels() {
+    try { localStorage.setItem(LABELS_KEY, JSON.stringify(labels)); }
+    catch (_) { toast('Не удалось сохранить метки.', true); }
+  }
+  function toast(message, error) {
+    const node = $('toast');
+    node.textContent = message;
+    node.style.borderColor = error ? 'rgba(251,113,133,.65)' : '';
+    node.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 2600);
+  }
+  function makeId() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function labelStyle(label) { return '--label-color:' + label.color; }
+
+  function renderLabelChoices(container, selected, className) {
+    container.innerHTML = '';
+    if (!labels.length) {
+      const hint = document.createElement('span');
+      hint.className = 'helper';
+      hint.textContent = 'Сначала создайте метки в разделе «Метки»';
+      container.appendChild(hint);
+      return;
+    }
+    labels.forEach(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.dataset.labelId = label.id;
+      button.style.cssText = labelStyle(label);
+      button.setAttribute('aria-pressed', String(selected.includes(label.id)));
+      button.innerHTML = '<span class="dot"></span>' + escapeText(label.name);
+      button.addEventListener('click', () => {
+        const index = selected.indexOf(label.id);
+        if (index >= 0) selected.splice(index, 1);
+        else selected.push(label.id);
+        renderLabelChoices(container, selected, className);
+      });
+      container.appendChild(button);
+    });
+  }
+
+  function renderFilters() {
+    const container = $('filters');
+    container.innerHTML = '';
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'filter-chip' + (activeFilter === null ? ' active' : '');
+    all.textContent = 'Все задачи';
+    all.addEventListener('click', () => { activeFilter = null; render(); });
+    container.appendChild(all);
+    labels.forEach(label => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-chip' + (activeFilter === label.id ? ' active' : '');
+      button.style.cssText = labelStyle(label);
+      button.innerHTML = '<span class="dot"></span>' + escapeText(label.name);
+      button.addEventListener('click', () => { activeFilter = label.id; render(); });
+      container.appendChild(button);
+    });
+  }
+
+  function renderLabelManager() {
+    renderLabelChoices($('composeLabels'), selectedLabels, 'label-choice');
+    const list = $('labelList');
+    list.innerHTML = '';
+    if (!labels.length) {
+      const empty = document.createElement('div');
+      empty.className = 'helper';
+      empty.textContent = 'Пока нет меток. Создайте первую выше.';
+      list.appendChild(empty);
+      return;
+    }
+    labels.forEach(label => {
+      const row = document.createElement('div');
+      row.className = 'label-row';
+      row.innerHTML = '<span class="dot" style="' + labelStyle(label) + '"></span><span class="label-row-name">' +
+        escapeText(label.name) + '</span><button type="button" data-action="edit-label">Изменить</button><button type="button" data-action="delete-label">Удалить</button>';
+      row.querySelector('[data-action="edit-label"]').addEventListener('click', () => openLabelEditor(label.id));
+      row.querySelector('[data-action="delete-label"]').addEventListener('click', () => deleteLabel(label.id));
+      list.appendChild(row);
+    });
+  }
+
+  function renderTasks() {
+    const container = $('tasks');
+    container.innerHTML = '';
+    const visible = tasks.filter(task => activeFilter === null || task.labels.includes(activeFilter));
+    $('taskCount').textContent = visible.length + (visible.length === 1 ? ' задача' : visible.length >= 2 && visible.length <= 4 ? ' задачи' : ' задач');
+    $('clearBtn').disabled = tasks.length === 0;
+    if (!visible.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = activeFilter === null ? 'Пока здесь пусто. Добавьте первую задачу выше.' : 'Нет задач с этой меткой.';
+      container.appendChild(empty);
+      return;
+    }
+    visible.forEach(task => container.appendChild(createTaskCard(task)));
+  }
+
+  function createTaskCard(task) {
+    const card = document.createElement('article');
+    card.className = 'task-card';
+    card.draggable = true;
+    card.dataset.id = task.id;
+
+    const grip = document.createElement('span');
+    grip.className = 'grip';
+    grip.textContent = '⠿';
+    grip.title = 'Перетащить задачу';
+    const main = document.createElement('div');
+    main.className = 'task-main';
+    const text = document.createElement('div');
+    text.className = 'task-text';
+    text.textContent = task.text;
+    main.appendChild(text);
+
+    if (task.labels.length) {
+      const tags = document.createElement('div');
+      tags.className = 'task-tags';
+      task.labels.forEach(id => {
+        const label = labelById(id);
+        if (!label) return;
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.style.cssText = labelStyle(label);
+        tag.innerHTML = '<span class="dot"></span>' + escapeText(label.name);
+        tags.appendChild(tag);
+      });
+      if (tags.childElementCount) main.appendChild(tags);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'task-actions';
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'task-action'; edit.textContent = '✎';
+    edit.title = 'Редактировать задачу'; edit.setAttribute('aria-label', edit.title);
+    edit.addEventListener('click', () => openTaskEditor(task.id));
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'task-action delete'; remove.textContent = '×';
+    remove.title = 'Удалить задачу'; remove.setAttribute('aria-label', remove.title);
+    remove.addEventListener('click', () => deleteTask(task.id));
+    actions.append(edit, remove);
+    card.append(grip, main, actions);
+
+    card.addEventListener('dragstart', event => {
+      draggedId = task.id;
+      card.classList.add('dragging');
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', task.id);
+    });
+    card.addEventListener('dragend', () => {
+      draggedId = null;
+      card.classList.remove('dragging');
+      document.querySelectorAll('.task-card').forEach(node => node.classList.remove('drag-over'));
+    });
+    card.addEventListener('dragover', event => {
+      if (!draggedId || draggedId === task.id) return;
+      event.preventDefault();
+      card.classList.add('drag-over');
+    });
+    card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+    card.addEventListener('drop', event => {
+      event.preventDefault();
+      card.classList.remove('drag-over');
+      const id = draggedId || event.dataTransfer.getData('text/plain');
+      if (id) moveTask(id, task.id);
+    });
+    return card;
+  }
+
+  function render() {
+    renderFilters();
+    renderLabelManager();
+    renderTasks();
+  }
+
+  function addTask(text) {
+    const value = text.trim().slice(0, MAX_TEXT);
+    if (!value) return;
+    if (tasks.length >= MAX_TASKS) { toast('Достигнут лимит в ' + MAX_TASKS + ' задач.', true); return; }
+    tasks.unshift({ id: makeId(), text: value, column: 'tasks', labels: [...selectedLabels] });
+    selectedLabels = [];
+    saveTasks();
+    $('taskInput').value = '';
+    render();
+    $('taskInput').focus();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+    saveTasks();
+    renderTasks();
+  }
+  function moveTask(id, beforeId) {
+    const from = tasks.findIndex(task => task.id === id);
+    const to = tasks.findIndex(task => task.id === beforeId);
+    if (from < 0 || to < 0 || from === to) return;
+    const [task] = tasks.splice(from, 1);
+    tasks.splice(tasks.findIndex(item => item.id === beforeId), 0, task);
+    saveTasks();
+    renderTasks();
+  }
+  function openTaskEditor(id) {
+    const task = tasks.find(item => item.id === id);
+    if (!task) return;
+    editingTaskId = id;
+    $('editTaskText').value = task.text;
+    renderLabelChoices($('editTaskLabels'), [...task.labels], 'label-choice');
+    $('taskDialog').showModal();
+  }
+  function deleteLabel(id) {
+    const label = labelById(id);
+    if (!label || !confirm('Удалить метку «' + label.name + '»? Она также будет снята со всех задач.')) return;
+    labels = labels.filter(item => item.id !== id);
+    tasks.forEach(task => { task.labels = task.labels.filter(labelId => labelId !== id); });
+    if (activeFilter === id) activeFilter = null;
+    selectedLabels = selectedLabels.filter(labelId => labelId !== id);
+    saveLabels(); saveTasks(); render();
+  }
+  function openLabelEditor(id) {
+    const label = labelById(id);
+    if (!label) return;
+    editingLabelId = id;
+    editingLabelColor = label.color;
+    $('editLabelName').value = label.name;
+    renderColorChoices();
+    $('labelDialog').showModal();
+  }
+  function renderColorChoices() {
+    const container = $('editLabelColors');
+    container.innerHTML = '';
+    COLORS.forEach(color => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'label-choice';
+      button.style.cssText = '--label-color:' + color + ';min-width:34px;padding:0 10px';
+      button.setAttribute('aria-pressed', String(editingLabelColor === color));
+      button.innerHTML = '<span class="dot"></span>';
+      button.title = color;
+      button.addEventListener('click', () => { editingLabelColor = color; renderColorChoices(); });
+      container.appendChild(button);
+    });
+  }
+
+  $('addForm').addEventListener('submit', event => {
+    event.preventDefault();
+    addTask($('taskInput').value);
+  });
+  $('labelForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = $('labelName').value.trim();
+    if (!name) return;
+    if (labels.some(label => label.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      toast('Такая метка уже существует.', true); return;
+    }
+    labels.push({ id: makeId(), name, color: $('labelColor').value });
+    $('labelName').value = '';
+    saveLabels(); render();
+    toast('Метка создана');
+  });
+  $('manageToggle').addEventListener('click', () => {
+    const open = $('managePanel').classList.toggle('open');
+    $('manageToggle').setAttribute('aria-expanded', String(open));
+    if (open) $('labelName').focus();
+  });
+  $('clearBtn').addEventListener('click', () => {
+    if (!tasks.length || !confirm('Удалить все задачи? Это действие нельзя отменить.')) return;
+    tasks = []; saveTasks(); renderTasks(); toast('Список очищен');
+  });
+  $('taskEditForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const task = tasks.find(item => item.id === editingTaskId);
+    if (!task) return;
+    task.text = $('editTaskText').value.trim().slice(0, MAX_TEXT);
+    const selected = [...$('editTaskLabels').querySelectorAll('[aria-pressed="true"]')]
+      .map(button => button.dataset.labelId).filter(Boolean);
+    task.labels = [...new Set(selected)];
+    saveTasks(); $('taskDialog').close(); render();
+  });
+  $('labelEditForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const label = labelById(editingLabelId);
+    const name = $('editLabelName').value.trim();
+    if (!label || !name) return;
+    if (labels.some(item => item.id !== label.id && item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      toast('Метка с таким названием уже есть.', true); return;
+    }
+    label.name = name;
+    label.color = editingLabelColor;
+    saveLabels(); $('labelDialog').close(); render();
+  });
+  document.querySelectorAll('[data-close]').forEach(button => {
+    button.addEventListener('click', () => $(button.dataset.close).close());
+  });
+
+  // Перетаскивание задач на сенсорных экранах: долгое нажатие за ручку.
+  let touchDrag = null;
+  document.addEventListener('pointerdown', event => {
+    const grip = event.target.closest('.grip');
+    if (!grip || event.pointerType !== 'touch') return;
+    const card = grip.closest('.task-card');
+    touchDrag = { card, id: card.dataset.id, x: event.clientX, y: event.clientY, timer: setTimeout(() => {
+      if (!touchDrag) return;
+      touchDrag.active = true;
+      card.classList.add('dragging');
+      if (navigator.vibrate) navigator.vibrate(20);
+    }, 420), active: false };
+  });
+  document.addEventListener('pointermove', event => {
+    if (!touchDrag) return;
+    if (!touchDrag.active && (Math.abs(event.clientX - touchDrag.x) > 10 || Math.abs(event.clientY - touchDrag.y) > 10)) {
+      clearTimeout(touchDrag.timer); touchDrag = null; return;
+    }
+    if (!touchDrag.active) return;
+    event.preventDefault();
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.task-card');
+    document.querySelectorAll('.task-card').forEach(node => node.classList.toggle('drag-over', node === target));
+    touchDrag.targetId = target?.dataset.id || null;
+  }, { passive: false });
+  document.addEventListener('pointerup', () => {
+    if (!touchDrag) return;
+    clearTimeout(touchDrag.timer);
+    const { id, targetId, active } = touchDrag;
+    if (active && targetId && targetId !== id) moveTask(id, targetId);
+    touchDrag = null;
+    document.querySelectorAll('.task-card').forEach(node => node.classList.remove('dragging', 'drag-over'));
+  });
+  document.addEventListener('pointercancel', () => {
+    if (touchDrag) clearTimeout(touchDrag.timer);
+    touchDrag = null;
+    document.querySelectorAll('.task-card').forEach(node => node.classList.remove('dragging', 'drag-over'));
+  });
+
+  render();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js')
+      .catch(error => console.error('Ошибка Service Worker:', error)));
+  }
+})();
+</script>
+</body>
+</html>
