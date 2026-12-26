@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'kanban-pwa-v2';
+const CACHE_NAME = 'kanban-pwa-preview-v1';
 
 const APP_FILES = [
   './',
@@ -20,7 +20,7 @@ self.addEventListener('activate', (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith('kanban-pwa-preview-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
